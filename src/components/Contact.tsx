@@ -6,7 +6,6 @@ import {
   Copy,
   ExternalLink,
   Github,
-  Info,
   Instagram,
   Linkedin,
   Mail,
@@ -28,9 +27,10 @@ type FormErrors = Partial<Record<keyof FormValues, string>>;
 type SubmitState =
   | { status: 'idle' }
   | { status: 'submitting' }
-  | { status: 'sent' }
-  | { status: 'unconfigured'; mailtoHref: string }
-  | { status: 'error'; message: string };
+  | { status: 'sent'; message: string }
+  | { status: 'error'; message: string; mailtoHref: string };
+
+const DEFAULT_FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${PERSONAL_INFO.email}`;
 
 const INITIAL_VALUES: FormValues = {
   name: '',
@@ -60,11 +60,14 @@ function validateForm(values: FormValues): FormErrors {
 
 export function Contact() {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
+  const [honeypot, setHoneypot] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitState, setSubmitState] = useState<SubmitState>({ status: 'idle' });
   const [copiedEmail, setCopiedEmail] = useState(false);
 
-  const formEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT?.trim();
+  const customEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT?.trim();
+  const activeEndpoint = customEndpoint || DEFAULT_FORMSUBMIT_ENDPOINT;
+  const isUsingFormSubmit = !customEndpoint;
 
   const handleCopyEmail = async () => {
     try {
@@ -86,6 +89,14 @@ export function Contact() {
     }
   };
 
+  const buildMailtoHref = () => {
+    const mailtoSubject = encodeURIComponent(values.subject.trim());
+    const mailtoBody = encodeURIComponent(
+      `Hi Sibil,\n\nName: ${values.name.trim()}\nEmail: ${values.email.trim()}\n\n${values.message.trim()}`
+    );
+    return `mailto:${PERSONAL_INFO.email}?subject=${mailtoSubject}&body=${mailtoBody}`;
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const validationErrors = validateForm(values);
@@ -94,40 +105,56 @@ export function Contact() {
       return;
     }
 
-    if (!formEndpoint) {
-      const mailtoSubject = encodeURIComponent(values.subject.trim());
-      const mailtoBody = encodeURIComponent(
-        `Hi Sibil,\n\nName: ${values.name.trim()}\nEmail: ${values.email.trim()}\n\n${values.message.trim()}`
-      );
-      setSubmitState({
-        status: 'unconfigured',
-        mailtoHref: `mailto:${PERSONAL_INFO.email}?subject=${mailtoSubject}&body=${mailtoBody}`,
-      });
-      return;
-    }
-
+    const mailtoHref = buildMailtoHref();
     setSubmitState({ status: 'submitting' });
+
     try {
-      const response = await fetch(formEndpoint, {
+      const payload = isUsingFormSubmit
+        ? {
+            name: values.name.trim(),
+            email: values.email.trim(),
+            subject: values.subject.trim(),
+            message: values.message.trim(),
+            _subject: `Portfolio Contact: ${values.subject.trim()}`,
+            _replyto: values.email.trim(),
+            _template: 'table',
+            _honey: honeypot,
+          }
+        : {
+            name: values.name.trim(),
+            email: values.email.trim(),
+            subject: values.subject.trim(),
+            message: values.message.trim(),
+          };
+
+      const response = await fetch(activeEndpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({
-          name: values.name.trim(),
-          email: values.email.trim(),
-          subject: values.subject.trim(),
-          message: values.message.trim(),
-        }),
+        body: JSON.stringify(payload),
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to send message through the configured form endpoint.');
+      const data = (await response.json().catch(() => null)) as
+        | { success?: boolean | string; message?: string }
+        | null;
+
+      if (!response.ok || data?.success === false || data?.success === 'false') {
+        throw new Error(
+          data?.message || 'Unable to send message right now. Please try email directly.'
+        );
       }
 
-      setSubmitState({ status: 'sent' });
+      setSubmitState({
+        status: 'sent',
+        message:
+          data?.message && isUsingFormSubmit
+            ? `Message submitted to ${PERSONAL_INFO.email}. (${data.message})`
+            : `Thank you! Your message has been sent to ${PERSONAL_INFO.email}.`,
+      });
       setValues(INITIAL_VALUES);
+      setHoneypot('');
       setErrors({});
     } catch (err) {
       setSubmitState({
@@ -136,6 +163,7 @@ export function Contact() {
           err instanceof Error
             ? err.message
             : 'Unable to submit the form right now. Please email directly.',
+        mailtoHref,
       });
     }
   };
@@ -255,6 +283,17 @@ export function Contact() {
             className="glass-card rounded-3xl p-6 shadow-xl sm:p-8 lg:col-span-7"
           >
             <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              {/* Spam honeypot for FormSubmit */}
+              <input
+                type="text"
+                name="_honey"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label
@@ -379,50 +418,29 @@ export function Contact() {
               {submitState.status === 'sent' ? (
                 <div
                   role="status"
-                  className="flex items-start gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-800 dark:text-emerald-200"
+                  className="flex items-start gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs leading-relaxed text-emerald-800 dark:text-emerald-200"
                 >
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                  <p>Thank you! Your message has been sent successfully.</p>
-                </div>
-              ) : null}
-
-              {submitState.status === 'unconfigured' ? (
-                <div
-                  role="status"
-                  className="space-y-3 rounded-2xl border border-blue-500/30 bg-blue-500/10 p-4 text-xs leading-relaxed text-slate-700 dark:text-slate-200"
-                >
-                  <div className="flex items-start gap-2.5">
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
-                    <div>
-                      <p className="font-semibold text-slate-900 dark:text-white">
-                        Inputs validated — form backend not connected yet
-                      </p>
-                      <p className="mt-1 text-slate-600 dark:text-slate-300">
-                        This static portfolio does not send emails without a form service. Set{' '}
-                        <code className="rounded bg-black/10 px-1 py-0.5 font-mono dark:bg-white/10">
-                          VITE_FORMSPREE_ENDPOINT
-                        </code>{' '}
-                        (see <code className="font-mono">README.md</code>), or send your validated message directly via your email app below:
-                      </p>
-                    </div>
-                  </div>
-                  <a
-                    href={submitState.mailtoHref}
-                    className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
-                  >
-                    <Mail className="h-3.5 w-3.5" />
-                    Open in Email App ({PERSONAL_INFO.email})
-                  </a>
+                  <p>{submitState.message}</p>
                 </div>
               ) : null}
 
               {submitState.status === 'error' ? (
                 <div
                   role="alert"
-                  className="flex items-start gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200"
+                  className="space-y-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200"
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
-                  <p>{submitState.message}</p>
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+                    <p>{submitState.message}</p>
+                  </div>
+                  <a
+                    href={submitState.mailtoHref}
+                    className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    Send via Email App ({PERSONAL_INFO.email})
+                  </a>
                 </div>
               ) : null}
 

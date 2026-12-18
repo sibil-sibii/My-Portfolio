@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="pBg" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D1528" />
+      <stop offset="100%" stop-color="#172342" />
+    </linearGradient>
+    <linearGradient id="pAccent" x1="60" y1="60" x2="340" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" rx="32" fill="url(#pBg)" />
+  <circle cx="200" cy="150" r="56" fill="url(#pAccent)" fill-opacity="0.18" stroke="url(#pAccent)" stroke-width="2.5" />
+  <path
+    d="M104 332C104 277.876 146.981 234 200 234C253.019 234 296 277.876 296 332"
+    fill="url(#pAccent)"
+    fill-opacity="0.14"
+    stroke="url(#pAccent)"
+    stroke-width="2.5"
+    stroke-linecap="round"
+  />
+</svg>

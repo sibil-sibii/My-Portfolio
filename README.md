@@ -8,7 +8,7 @@ A modern, responsive personal portfolio website built with **React**, **TypeScri
 
 - **Framework:** React 18 + TypeScript
 - **Build Tool:** Vite
-- **Styling:** Tailwind CSS (dark navy/black default theme with dark/light toggle)
+- **Styling:** Tailwind CSS (light default theme with dark/light toggle)
 - **Animations:** Framer Motion (respects `prefers-reduced-motion`)
 - **Icons:** Lucide React
 

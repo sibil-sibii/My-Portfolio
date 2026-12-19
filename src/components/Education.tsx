@@ -19,7 +19,7 @@ export function Education() {
               key={edu.id}
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-70px' }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.45, delay: index * 0.08 }}
               className="glass-card rounded-3xl p-6 transition-all duration-200 hover:border-purple-500/40 hover:shadow-glow-purple sm:p-8"
             >

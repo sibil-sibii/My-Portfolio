@@ -51,8 +51,38 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
     return () => observer.disconnect();
   }, []);
 
-  const handleLinkClick = () => {
-    setMobileOpen(false);
+  const scrollToSection = (href: string, closeMobile = false) => {
+    const targetId = href.replace(/^#/, '');
+    const performScroll = () => {
+      if (targetId === 'hero') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setActiveHref('#hero');
+        window.history.replaceState(null, '', '#hero');
+        return;
+      }
+
+      const target = document.getElementById(targetId);
+      if (!target) return;
+
+      const headerOffset = 76;
+      const top =
+        target.getBoundingClientRect().top + window.scrollY - headerOffset;
+
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: 'smooth',
+      });
+      setActiveHref(href);
+      window.history.replaceState(null, '', href);
+    };
+
+    if (closeMobile) {
+      setMobileOpen(false);
+      // Allow the mobile drawer collapse to settle before scrolling so mobile browsers never cancel the jump
+      window.setTimeout(performScroll, 150);
+    } else {
+      performScroll();
+    }
   };
 
   return (
@@ -73,6 +103,10 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
       >
         <a
           href="#hero"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToSection('#hero', mobileOpen);
+          }}
           className="group inline-flex items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           aria-label={`${PERSONAL_INFO.name} - Back to top`}
         >
@@ -97,6 +131,10 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
               <li key={link.href}>
                 <a
                   href={link.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection(link.href);
+                  }}
                   className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                     isActive
                       ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
@@ -123,6 +161,10 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
 
           <a
             href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection('#contact');
+            }}
             className="hidden rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-blue-500/20 transition-all hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:inline-flex"
           >
             Hire / Contact
@@ -149,14 +191,17 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.22 }}
-            className="overflow-hidden border-t border-slate-200/80 bg-white/95 backdrop-blur-xl dark:border-slate-800/80 dark:bg-navy-950/95 lg:hidden"
+            className="max-h-[calc(100vh-4.5rem)] overflow-y-auto overflow-x-hidden border-t border-slate-200/80 bg-white/95 backdrop-blur-xl dark:border-slate-800/80 dark:bg-navy-950/95 lg:hidden"
           >
             <div className="mx-auto max-w-6xl space-y-1 px-4 py-4 sm:px-6">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  onClick={handleLinkClick}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection(link.href, true);
+                  }}
                   className={`block rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
                     activeHref === link.href
                       ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'

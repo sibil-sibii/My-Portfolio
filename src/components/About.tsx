@@ -20,7 +20,7 @@ export function About() {
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.45 }}
             className="glass-card rounded-3xl p-7 shadow-lg sm:p-9 lg:col-span-7"
           >
@@ -55,7 +55,7 @@ export function About() {
                   key={pillar.title}
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-60px' }}
+                  viewport={{ once: true, amount: 'some' }}
                   transition={{ duration: 0.4, delay: index * 0.06 }}
                   className="glass-card group rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/40 hover:shadow-glow"
                 >

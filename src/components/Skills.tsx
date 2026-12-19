@@ -74,7 +74,7 @@ export function Skills() {
                 key={category.id}
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-70px' }}
+                viewport={{ once: true, amount: 'some' }}
                 transition={{ duration: 0.4, delay: index * 0.05 }}
                 className={`glass-card flex flex-col rounded-3xl p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg ${styles.borderHover} ${spanClass}`}
               >

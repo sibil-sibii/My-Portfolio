@@ -27,7 +27,7 @@ export function ResumeSection() {
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-70px' }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45 }}
           className="glass-card overflow-hidden rounded-3xl p-6 shadow-xl sm:p-8"
         >

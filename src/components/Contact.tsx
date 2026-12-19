@@ -175,7 +175,7 @@ export function Contact() {
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-70px' }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.45 }}
             className="space-y-4 lg:col-span-5"
           >
@@ -268,7 +268,7 @@ export function Contact() {
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-70px' }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.45, delay: 0.08 }}
             className="glass-card rounded-3xl p-6 shadow-xl sm:p-8 lg:col-span-7"
           >

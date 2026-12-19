@@ -135,7 +135,7 @@ function CertificationCard({ cert, index, onPreview }: CertificationCardProps) {
     <motion.article
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-70px' }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.45, delay: index * 0.08 }}
       className="glass-card flex flex-col justify-between rounded-3xl p-6 transition-all duration-200 hover:border-blue-500/40 hover:shadow-glow sm:p-7"
     >

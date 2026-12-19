@@ -19,7 +19,7 @@ export function SectionHeader({
     <motion.div
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.45, ease: 'easeOut' }}
       className={`mb-12 ${isCenter ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}`}
     >

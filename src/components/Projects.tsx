@@ -65,7 +65,7 @@ export function Projects() {
               layout
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-70px' }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.4, delay: index * 0.05 }}
               className="glass-card group flex flex-col justify-between rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/40 hover:shadow-glow sm:p-6"
             >

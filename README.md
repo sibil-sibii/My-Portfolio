@@ -87,18 +87,15 @@ All asset paths are managed cleanly through `public/` and `src/config/assets.ts`
 
 ## Contact Form Email Delivery
 
-The contact form sends directly to **`sibilsivadas4@gmail.com`** via [FormSubmit](https://formsubmit.co/) (`https://formsubmit.co/ajax/sibilsivadas4@gmail.com`), with a `mailto:` fallback if network delivery fails.
+The contact form is connected directly to **`sibilsivadas4@gmail.com`** via [Formspree](https://formspree.io/) (`https://formspree.io/f/mnpvbwaw`), with a `mailto:` fallback if network delivery fails.
 
-> **First-Time Activation:** After the very first form submission on the live site, check `sibilsivadas4@gmail.com` (including Spam) for a one-time FormSubmit activation email and click the confirmation link.
+To override the form endpoint in another environment:
 
-To switch to **Formspree** instead:
-
-1. Create a form on [Formspree](https://formspree.io/) and copy your endpoint URL (e.g., `https://formspree.io/f/yourFormId`).
-2. Copy `.env.example` to `.env.local` for local testing:
+1. Copy `.env.example` to `.env.local` for local testing:
    ```env
    VITE_FORMSPREE_ENDPOINT=https://formspree.io/f/yourFormId
    ```
-3. For production on Vercel, add `VITE_FORMSPREE_ENDPOINT` under **Project Settings → Environment Variables** and redeploy.
+2. For production on Vercel, set `VITE_FORMSPREE_ENDPOINT` under **Project Settings → Environment Variables** and redeploy.
 
 ---
 

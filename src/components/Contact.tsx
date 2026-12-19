@@ -30,7 +30,7 @@ type SubmitState =
   | { status: 'sent'; message: string }
   | { status: 'error'; message: string; mailtoHref: string };
 
-const DEFAULT_FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${PERSONAL_INFO.email}`;
+const DEFAULT_FORMSPREE_ENDPOINT = 'https://formspree.io/f/mnpvbwaw';
 
 const INITIAL_VALUES: FormValues = {
   name: '',
@@ -66,8 +66,7 @@ export function Contact() {
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const customEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT?.trim();
-  const activeEndpoint = customEndpoint || DEFAULT_FORMSUBMIT_ENDPOINT;
-  const isUsingFormSubmit = !customEndpoint;
+  const activeEndpoint = customEndpoint || DEFAULT_FORMSPREE_ENDPOINT;
 
   const handleCopyEmail = async () => {
     try {
@@ -109,23 +108,15 @@ export function Contact() {
     setSubmitState({ status: 'submitting' });
 
     try {
-      const payload = isUsingFormSubmit
-        ? {
-            name: values.name.trim(),
-            email: values.email.trim(),
-            subject: values.subject.trim(),
-            message: values.message.trim(),
-            _subject: `Portfolio Contact: ${values.subject.trim()}`,
-            _replyto: values.email.trim(),
-            _template: 'table',
-            _honey: honeypot,
-          }
-        : {
-            name: values.name.trim(),
-            email: values.email.trim(),
-            subject: values.subject.trim(),
-            message: values.message.trim(),
-          };
+      const payload = {
+        name: values.name.trim(),
+        email: values.email.trim(),
+        subject: values.subject.trim(),
+        message: values.message.trim(),
+        _replyto: values.email.trim(),
+        _subject: `Portfolio Contact: ${values.subject.trim()}`,
+        _gotcha: honeypot,
+      };
 
       const response = await fetch(activeEndpoint, {
         method: 'POST',
@@ -137,21 +128,20 @@ export function Contact() {
       });
 
       const data = (await response.json().catch(() => null)) as
-        | { success?: boolean | string; message?: string }
+        | { ok?: boolean; error?: string; errors?: Array<{ message?: string }> }
         | null;
 
-      if (!response.ok || data?.success === false || data?.success === 'false') {
-        throw new Error(
-          data?.message || 'Unable to send message right now. Please try email directly.'
-        );
+      if (!response.ok) {
+        const apiError =
+          data?.errors?.map((item) => item.message).filter(Boolean).join(', ') ||
+          data?.error ||
+          'Unable to send message right now. Please try email directly.';
+        throw new Error(apiError);
       }
 
       setSubmitState({
         status: 'sent',
-        message:
-          data?.message && isUsingFormSubmit
-            ? `Message submitted to ${PERSONAL_INFO.email}. (${data.message})`
-            : `Thank you! Your message has been sent to ${PERSONAL_INFO.email}.`,
+        message: `Thank you! Your message has been sent to ${PERSONAL_INFO.email}.`,
       });
       setValues(INITIAL_VALUES);
       setHoneypot('');
@@ -283,10 +273,10 @@ export function Contact() {
             className="glass-card rounded-3xl p-6 shadow-xl sm:p-8 lg:col-span-7"
           >
             <form onSubmit={handleSubmit} noValidate className="space-y-5">
-              {/* Spam honeypot for FormSubmit */}
+              {/* Spam honeypot for Formspree */}
               <input
                 type="text"
-                name="_honey"
+                name="_gotcha"
                 value={honeypot}
                 onChange={(e) => setHoneypot(e.target.value)}
                 tabIndex={-1}
